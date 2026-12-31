@@ -1,0 +1,13 @@
+name: Display fixture
+description: Synthetic data only. Please do not submit a real report.
+title: "[Fixture] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Screen
+      options: [Inbox, Timeline, Diff]
+  - type: textarea
+    attributes:
+      label: Sample text

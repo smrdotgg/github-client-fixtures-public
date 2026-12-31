@@ -1,0 +1,51 @@
+name: Client state samples
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        type: choice
+        description: Synthetic outcome
+        required: true
+        options: [success, failure, review, runner, timeout, cancel]
+permissions: {}
+jobs:
+  sample:
+    if: inputs.sample != 'review' && inputs.sample != 'runner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Show annotation
+        run: |
+          echo "::warning file=greet.py,line=2::Intentional UI sample"
+          echo "### Synthetic test result" >> "$GITHUB_STEP_SUMMARY"
+      - name: Optional failure
+        continue-on-error: true
+        run: exit 1
+      - name: Intentional failure
+        if: inputs.sample == 'failure'
+        run: |
+          echo "::error file=greet.py,line=2::Expected synthetic failure"
+          exit 1
+      - name: Bounded wait
+        if: inputs.sample == 'timeout' || inputs.sample == 'cancel'
+        timeout-minutes: 1
+        run: sleep 70
+  downstream:
+    needs: sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "No deployment performed"
+  gate:
+    if: inputs.sample == 'review'
+    environment: approval-demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Simulated approval only"
+  unavailable:
+    if: inputs.sample == 'runner'
+    runs-on: [self-hosted, fixture-unregistered-7c184a]
+    timeout-minutes: 1
+    steps:
+      - run: echo "No runner is configured"

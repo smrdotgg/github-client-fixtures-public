@@ -1,0 +1,9 @@
+name: Dormant sample
+on: workflow_dispatch
+permissions: {}
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Test data"
