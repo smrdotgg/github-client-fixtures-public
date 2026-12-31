@@ -1,0 +1,30 @@
+name: Matrix and downloads
+on:
+  workflow_dispatch:
+    inputs:
+      timeout:
+        type: boolean
+        description: Include a job that exceeds its time limit
+        default: false
+permissions: {}
+jobs:
+  example:
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [plain, markdown]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo 'Synthetic fixture only.' > sample.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-${{ matrix.format }}
+          path: sample.txt
+          retention-days: 7
+  limited:
+    if: inputs.timeout
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: sleep 90
