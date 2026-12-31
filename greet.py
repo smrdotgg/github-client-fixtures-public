@@ -1,5 +1,7 @@
 def greet(name):
-    return f"Hello, {name}!"
+    label = name.strip()
+    message = f"Hi, {label}!"
+    return message
 
 
 if __name__ == "__main__":
